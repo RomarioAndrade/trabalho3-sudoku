@@ -49,7 +49,12 @@ def compute_R2(x_fn, r, c, k, c1, c2) -> torch.Tensor:
 def compute_R3(x_fn, r, c, k, r1, r2) -> torch.Tensor:
     """R3: cada número 1x por coluna (TODO)."""
     # TODO
-    raise NotImplementedError
+
+    at_least    = ltn.Exists(r, x_fn(r, c, k))
+    neq         = ltn.Not(ltn.eq(r1,r2))
+    both        = ltn.And(x_fn(r1, c, k),x_fn(r2, c, k))
+    at_most     = ltn.Forall(r1,ltn.Forall(r2,ltn.Implies(neq,ltn.Not(both))))
+    return ltn.Forall(c,ltn.Forall(k,ltn.And(at_least,at_most)))
 
 
 def compute_R4(x_fn_block, b, k, dr, dc, dr1, dc1, dr2, dc2) -> torch.Tensor:
