@@ -35,9 +35,15 @@ def compute_R2(x_fn, r, c, k, c1, c2) -> torch.Tensor:
     """R2: cada número 1x por linha (TODO — mesmo padrão de R1)."""
     # TODO
     #Existe pelo menos uma vez na coluna c , x_fn(linha,coluna,K-valor)
-    at_least = ltn.Exists(c, x_fn(r, c, k))
-
-    raise NotImplementedError
+    at_least    = ltn.Exists(c, x_fn(r, c, k))
+    # A condição de que c1 e c2 são colunas diferentes
+    neq         = ltn.Not(ltn.eq(c1, c2))
+    # A célula tem k na coluna c1 E na coluna c2? (Não pode! mesmo K)
+    both        = ltn.And(x_fn(r, c1, k),x_fn(r, c1, k))
+    # Parte B: No máximo uma vez (Para todo par c1, c2: se são diferentes, NÃO pode ocorrer 'both')
+    at_most     = ltn.Forall(c1, ltn.Forall(c2, ltn.Implies(neq, ltn.Not(both))))
+    # Juntando tudo: Para toda linha e todo número, (A) E (B)
+    return ltn.Forall(r,ltn.Forall(k,ltn.And(at_least, at_most)))
 
 
 def compute_R3(x_fn, r, c, k, r1, r2) -> torch.Tensor:
