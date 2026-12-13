@@ -60,6 +60,7 @@ def compute_R3(x_fn, r, c, k, r1, r2) -> torch.Tensor:
 def compute_R4(x_fn_block, b, k, dr, dc, dr1, dc1, dr2, dc2) -> torch.Tensor:
     """R4: cada número 1x por bloco 2x2 (TODO)."""
     # TODO
+    at_least    = ltn.Exists(dr,ltn.Exists())
     raise NotImplementedError
 
 
