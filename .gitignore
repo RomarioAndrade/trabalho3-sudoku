@@ -7,3 +7,9 @@ out.csv
 .DS_Store
 *.aux
 *.log
+/relatorio/*.pdf
+!/relatorio.pdf
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

@@ -81,6 +81,7 @@ A primeira linha deve imprimir **448** (cláusulas R1–R4) e a segunda **True**
 ```
 trabalho3-sudoku/
 ├── README.md                        ← este arquivo (instruções e resultados)
+├── relatorio.pdf                    ← relatório no formato SBC (5 páginas)
 ├── requirements.txt
 ├── .gitignore
 ├── docs/
@@ -100,11 +101,19 @@ trabalho3-sudoku/
 ├── data/
 │   ├── sample_boards.csv            ← 6 tabuleiros de exemplo (template)
 │   └── benchmark.csv                ← benchmark de 30 tabuleiros
-└── results/
-    ├── results.csv                  ← uma linha por (tabuleiro × método × heurística × semente)
-    ├── comparacao.md                ← tabelas geradas por compare.py
-    └── traces.md                    ← rastros gerados por traces.py
+├── results/
+│   ├── results.csv                  ← uma linha por (tabuleiro × método × heurística × semente)
+│   ├── comparacao.md                ← tabelas geradas por compare.py
+│   └── traces.md                    ← rastros gerados por traces.py
+└── relatorio/
+    ├── relatorio.tex                ← fonte LaTeX do relatorio.pdf
+    ├── sbc-template.sty             ← estilo oficial da SBC
+    └── *.dat                        ← dados da Figura 1
 ```
+
+Para recompilar o relatório: `cd relatorio && pdflatex relatorio.tex && pdflatex relatorio.tex`
+e copiar o `relatorio.pdf` gerado para a raiz. Também é possível subir a pasta
+`relatorio/` como projeto no Overleaf.
 
 ---
 

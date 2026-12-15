@@ -447,4 +447,3 @@ mesma distribuição.
 - Cai, S., & Lei, Z. (2020). Tailored Local Search for SATLike. AAAI.
 - Orvalho, P., Alenyà, G., & Manyà, F. (2026). MaxSAT-Based Feedback for Sudoku. arXiv.
 - LTNtorch: <https://github.com/tommasocarraro/LTNtorch> (biblioteca usada; o link do enunciado aponta para a versão TensorFlow).
-- Claude (Anthropic), assistente de IA usado no apoio à implementação, nos experimentos e na redação deste documento.
