@@ -26,7 +26,7 @@ Pistas usadas nesta iteração:
 . . | 3 .
 ```
 
-Trace do LTN (300 iterações, 19.01s):
+Trace do LTN (300 iterações, 6.14s):
 
 | iter | perda | sat(R1..R4) | R1 | R2 | R3 | R4 | violações |
 |---|---|---|---|---|---|---|---|
@@ -67,7 +67,7 @@ Pistas usadas nesta iteração:
 . . | 3 .
 ```
 
-Trace do LTN (300 iterações, 22.07s):
+Trace do LTN (300 iterações, 4.48s):
 
 | iter | perda | sat(R1..R4) | R1 | R2 | R3 | R4 | violações |
 |---|---|---|---|---|---|---|---|
@@ -108,7 +108,7 @@ Pistas usadas nesta iteração:
 . . | 3 .
 ```
 
-Trace do LTN (100 iterações, 6.36s):
+Trace do LTN (100 iterações, 1.58s):
 
 | iter | perda | sat(R1..R4) | R1 | R2 | R3 | R4 | violações |
 |---|---|---|---|---|---|---|---|
@@ -136,7 +136,7 @@ Solução proposta:
 - Violações de R1–R4: **0** 
 - Nenhuma violação: FIM.
 
-**Resultado:** resolvido em 3 iteração(ões) do MaxSAT, 2 reparo(s) — pistas relaxadas: (3,2)=2, (1,4)=1; tempo total 51.87s.
+**Resultado:** resolvido em 3 iteração(ões) do MaxSAT, 2 reparo(s) — pistas relaxadas: (3,2)=2, (1,4)=1; tempo total 13.37s.
 
 **Solução final:**
 
@@ -174,7 +174,7 @@ Pistas usadas nesta iteração:
 . . | 4 .
 ```
 
-Trace do LBM (60000 passos de SA, 16.13s):
+Trace do LBM (60000 passos de SA, 3.91s):
 
 | passo SA | energia | cláusulas violadas |
 |---|---|---|
@@ -213,7 +213,7 @@ Pistas usadas nesta iteração:
 . . | 4 .
 ```
 
-Trace do LBM (690 passos de SA, 0.19s):
+Trace do LBM (690 passos de SA, 0.08s):
 
 | passo SA | energia | cláusulas violadas |
 |---|---|---|
@@ -234,7 +234,7 @@ Solução proposta:
 - Violações de R1–R4: **0** 
 - Nenhuma violação: FIM.
 
-**Resultado:** resolvido em 2 iteração(ões) do MaxSAT, 1 reparo(s) — pistas relaxadas: (1,4)=2; tempo total 16.33s.
+**Resultado:** resolvido em 2 iteração(ões) do MaxSAT, 1 reparo(s) — pistas relaxadas: (1,4)=2; tempo total 4.00s.
 
 **Solução final:**
 
@@ -272,7 +272,7 @@ Pistas usadas nesta iteração:
 . 2 | . .
 ```
 
-Trace do LBM (60000 passos de SA, 12.08s):
+Trace do LBM (60000 passos de SA, 4.01s):
 
 | passo SA | energia | cláusulas violadas |
 |---|---|---|
@@ -311,7 +311,7 @@ Pistas usadas nesta iteração:
 . 2 | . .
 ```
 
-Trace do LBM (1461 passos de SA, 0.19s):
+Trace do LBM (1461 passos de SA, 0.09s):
 
 | passo SA | energia | cláusulas violadas |
 |---|---|---|
@@ -333,7 +333,7 @@ Solução proposta:
 - Violações de R1–R4: **0** 
 - Nenhuma violação: FIM.
 
-**Resultado:** resolvido em 2 iteração(ões) do MaxSAT, 1 reparo(s) — pistas relaxadas: (3,1)=4; tempo total 12.27s.
+**Resultado:** resolvido em 2 iteração(ões) do MaxSAT, 1 reparo(s) — pistas relaxadas: (3,1)=4; tempo total 4.10s.
 
 **Solução final:**
 
@@ -371,7 +371,7 @@ Pistas usadas nesta iteração:
 1 . | . .
 ```
 
-Trace do LTN (300 iterações, 19.01s):
+Trace do LTN (300 iterações, 6.12s):
 
 | iter | perda | sat(R1..R4) | R1 | R2 | R3 | R4 | violações |
 |---|---|---|---|---|---|---|---|
@@ -412,7 +412,7 @@ Pistas usadas nesta iteração:
 1 . | . .
 ```
 
-Trace do LTN (300 iterações, 18.33s):
+Trace do LTN (300 iterações, 4.47s):
 
 | iter | perda | sat(R1..R4) | R1 | R2 | R3 | R4 | violações |
 |---|---|---|---|---|---|---|---|
@@ -453,7 +453,7 @@ Pistas usadas nesta iteração:
 . . | . .
 ```
 
-Trace do LTN (300 iterações, 18.10s):
+Trace do LTN (300 iterações, 6.11s):
 
 | iter | perda | sat(R1..R4) | R1 | R2 | R3 | R4 | violações |
 |---|---|---|---|---|---|---|---|
@@ -494,7 +494,7 @@ Pistas usadas nesta iteração:
 . . | . .
 ```
 
-Trace do LTN (80 iterações, 4.74s):
+Trace do LTN (80 iterações, 1.17s):
 
 | iter | perda | sat(R1..R4) | R1 | R2 | R3 | R4 | violações |
 |---|---|---|---|---|---|---|---|
@@ -520,7 +520,7 @@ Solução proposta:
 - Violações de R1–R4: **0** 
 - Nenhuma violação: FIM.
 
-**Resultado:** resolvido em 4 iteração(ões) do MaxSAT, 3 reparo(s) — pistas relaxadas: (2,4)=4, (4,1)=1, (3,2)=4; tempo total 60.23s.
+**Resultado:** resolvido em 4 iteração(ões) do MaxSAT, 3 reparo(s) — pistas relaxadas: (2,4)=4, (4,1)=1, (3,2)=4; tempo total 17.88s.
 
 **Solução final:**
 

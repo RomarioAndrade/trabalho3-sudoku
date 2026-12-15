@@ -220,7 +220,7 @@ Execute a partir da raiz do projeto, com o ambiente virtual ativo:
 python -m sudoku.generate_benchmark --out data/benchmark.csv
 
 # 2. rodar tudo: ltn, lbm, ltn+maxsat e lbm+maxsat x {degree, random, greedy}
-#    x sementes {0, 1, 2} = 720 execuções, em paralelo (~20 min em 8 núcleos)
+#    x sementes {0, 1, 2} = 720 execuções, em paralelo (~10 min em 8 núcleos)
 python -m sudoku.experiments --benchmark data/benchmark.csv --out results/results.csv
 
 # 3. tabelas do relatório (seção 2 e comparação par a par da seção 3.1)
@@ -256,10 +256,10 @@ MaxSAT com a heurística `degree`. Tabelas completas em
 
 | Método | Fácil: resolvidos | Fácil: tempo (s) | Médio: resolvidos | Médio: tempo (s) | Difícil: resolvidos | Difícil: tempo (s) |
 |---|---|---|---|---|---|---|
-| LTN | 24/30 | 6.75 | 21/30 | 7.49 | 14/30 | 9.55 |
-| LBM | 29/30 | 1.48 | 26/30 | 3.05 | 14/30 | 5.79 |
-| LTN + MaxSAT | 30/30 (25 respeitando as pistas) | 9.90 | 30/30 (23) | 12.74 | 30/30 (14) | 15.06 |
-| LBM + MaxSAT | 30/30 (30) | 1.55 | 30/30 (26) | 2.99 | 30/30 (15) | 6.12 |
+| LTN | 24/30 | 5.28 | 21/30 | 6.28 | 14/30 | 9.03 |
+| LBM | 29/30 | 1.17 | 26/30 | 2.46 | 14/30 | 5.56 |
+| LTN + MaxSAT | 30/30 (25 respeitando as pistas) | 8.15 | 30/30 (23) | 11.19 | 30/30 (14) | 14.31 |
+| LBM + MaxSAT | 30/30 (30) | 1.24 | 30/30 (26) | 2.56 | 30/30 (15) | 5.89 |
 
 Os tabuleiros inconsistentes (1 médio e 5 difíceis) não têm solução: nenhum
 solver puro os resolve, e o MaxSAT os resolve relaxando pistas.
@@ -268,12 +268,12 @@ solver puro os resolve, e o MaxSAT os resolve relaxando pistas.
 
 | Solver | Heurística | Respeitando as pistas | Reparos (média) | Tempo médio (s) |
 |---|---|---|---|---|
-| LTN | degree | 62/90 | 0.53 | 12.56 |
-| LTN | random | 63/90 | 0.47 | 11.70 |
-| LTN | greedy | 62/90 | 0.53 | 12.76 |
-| LBM | degree | 71/90 | 0.23 | 3.55 |
-| LBM | random | 71/90 | 0.23 | 3.46 |
-| LBM | greedy | 71/90 | 0.23 | 3.53 |
+| LTN | degree | 62/90 | 0.53 | 11.21 |
+| LTN | random | 63/90 | 0.47 | 10.22 |
+| LTN | greedy | 62/90 | 0.53 | 10.98 |
+| LBM | degree | 71/90 | 0.23 | 3.23 |
+| LBM | random | 71/90 | 0.23 | 3.16 |
+| LBM | greedy | 71/90 | 0.23 | 3.20 |
 
 ### Decisões de implementação
 

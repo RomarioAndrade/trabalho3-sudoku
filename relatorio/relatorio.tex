@@ -28,7 +28,7 @@ uma Comparação entre LTN, LBM e Reparo MaxSAT}
   gradient descent), a Logical Boltzmann Machine (reasoning by sampling with
   simulated annealing) and a MaxSAT-style repair loop that relaxes clues when
   the solver fails. On 30 boards (90 paired runs), the LBM solved more
-  instances (69 vs.\ 59), was faster in 83 of 90 pairs and was more stable
+  instances (69 vs.\ 59), was faster in 82 of 90 pairs and was more stable
   across seeds. Both methods agree whenever the solution is unique. MaxSAT
   repair solves every board, including the six inconsistent ones, but with the
   LTN it discards correct clues in about 10 of 72 consistent cases.
@@ -40,7 +40,7 @@ uma Comparação entre LTN, LBM e Reparo MaxSAT}
   (raciocínio por gradiente), uma Logical Boltzmann Machine (raciocínio por
   amostragem com simulated annealing) e um laço de reparo no estilo MaxSAT, que
   relaxa pistas quando o solver falha. Em 30 tabuleiros (90 execuções pareadas),
-  a LBM resolveu mais instâncias (69 contra 59), foi mais rápida em 83 dos 90
+  a LBM resolveu mais instâncias (69 contra 59), foi mais rápida em 82 dos 90
   pares e mais estável entre sementes. Os dois métodos concordam sempre que a
   solução é única. O reparo MaxSAT resolve todos os tabuleiros, inclusive os
   seis inconsistentes, mas com a LTN descarta pistas corretas em cerca de 10
@@ -151,10 +151,10 @@ soluções que respeitam todas as pistas originais. MaxSAT com a heurística
  & \multicolumn{2}{c}{Fácil} & \multicolumn{2}{c}{Médio} & \multicolumn{2}{c}{Difícil} \\
 Método & Resolv. & s & Resolv. & s & Resolv. & s \\
 \midrule
-LTN            & 24/30 & 6,75 & 21/30 & 7,49 & 14/30 & 9,55 \\
-LBM            & 29/30 & 1,48 & 26/30 & 3,05 & 14/30 & 5,79 \\
-LTN + MaxSAT   & 30/30 (25) & 9,90 & 30/30 (23) & 12,74 & 30/30 (14) & 15,06 \\
-LBM + MaxSAT   & 30/30 (30) & 1,55 & 30/30 (26) & 2,99 & 30/30 (15) & 6,12 \\
+LTN            & 24/30 & 5,28 & 21/30 & 6,28 & 14/30 & 9,03 \\
+LBM            & 29/30 & 1,17 & 26/30 & 2,46 & 14/30 & 5,56 \\
+LTN + MaxSAT   & 30/30 (25) & 8,15 & 30/30 (23) & 11,19 & 30/30 (14) & 14,31 \\
+LBM + MaxSAT   & 30/30 (30) & 1,24 & 30/30 (26) & 2,56 & 30/30 (15) & 5,89 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -177,15 +177,15 @@ tabuleiros com 3 a 6 soluções. Em todo tabuleiro de solução única resolvido
 pelos dois, a solução coincide. Nas 3 sementes, 53 dos 90 pares são
 idênticos; dos 37 diferentes, 31 envolvem alguma falha.
 
-\textbf{2. Qual convergiu primeiro?} A LBM, em 83 dos 90 pares. Quando os dois
-resolvem, a LTN leva 3,80/3,36/3,41\,s (fácil/médio/difícil) e a LBM
-0,99/1,38/0,11\,s. No difícil a LBM é ainda mais rápida quando resolve (poucas
+\textbf{2. Qual convergiu primeiro?} A LBM, em 82 dos 90 pares. Quando os dois
+resolvem, a LTN leva 3,03/2,73/3,29\,s (fácil/médio/difícil) e a LBM
+0,73/1,29/0,08\,s. No difícil a LBM é ainda mais rápida quando resolve (poucas
 pistas e várias soluções), mas sua média geral sobe porque nos tabuleiros
 inconsistentes ela gasta o orçamento inteiro antes de desistir.
 
 \textbf{3. Estabilidade.} A LBM é mais estável: o sucesso muda com a semente em
-3 tabuleiros, contra 10 na LTN; a variância média do tempo é 8,0 contra
-19,4\,s$^2$ e a das violações residuais 5,3 contra 11,5. A solução da LBM
+3 tabuleiros, contra 10 na LTN; a variância média do tempo é 6,4 contra
+15,1\,s$^2$ e a das violações residuais 5,3 contra 11,5. A solução da LBM
 varia entre sementes em 13 tabuleiros, mas 11 deles são inconsistentes ou têm
 várias soluções (a amostragem sorteia modelos diferentes, como deve); na LTN,
 9 dos 19 tabuleiros que variam têm solução única.

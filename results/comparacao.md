@@ -8,50 +8,50 @@ Cada tabuleiro foi executado com 3 sementes (0, 1, 2); cada linha agrega 10 tabu
 
 | Método | Resolvidos | Respeitando as pistas | Tempo médio (s) | Violações residuais (média) | Reparos (média) |
 |---|---|---|---|---|---|
-| LTN | 24/30 | 24/30 | 6.75 | 1.27 | 0.00 |
-| LBM | 29/30 | 29/30 | 1.48 | 0.13 | 0.00 |
-| LTN + MaxSAT(degree) | 30/30 | 25/30 | 9.90 | 0.00 | 0.33 |
-| LBM + MaxSAT(degree) | 30/30 | 30/30 | 1.55 | 0.00 | 0.03 |
+| LTN | 24/30 | 24/30 | 5.28 | 1.27 | 0.00 |
+| LBM | 29/30 | 29/30 | 1.17 | 0.13 | 0.00 |
+| LTN + MaxSAT(degree) | 30/30 | 25/30 | 8.15 | 0.00 | 0.33 |
+| LBM + MaxSAT(degree) | 30/30 | 30/30 | 1.24 | 0.00 | 0.03 |
 
 ### Tabuleiros médios (10)
 
 | Método | Resolvidos | Respeitando as pistas | Tempo médio (s) | Violações residuais (média) | Reparos (média) |
 |---|---|---|---|---|---|
-| LTN | 21/30 | 21/30 | 7.49 | 2.43 | 0.00 |
-| LBM | 26/30 | 26/30 | 3.05 | 1.30 | 0.00 |
-| LTN + MaxSAT(degree) | 30/30 | 23/30 | 12.74 | 0.00 | 0.53 |
-| LBM + MaxSAT(degree) | 30/30 | 26/30 | 2.99 | 0.00 | 0.13 |
+| LTN | 21/30 | 21/30 | 6.28 | 2.43 | 0.00 |
+| LBM | 26/30 | 26/30 | 2.46 | 1.30 | 0.00 |
+| LTN + MaxSAT(degree) | 30/30 | 23/30 | 11.19 | 0.00 | 0.53 |
+| LBM + MaxSAT(degree) | 30/30 | 26/30 | 2.56 | 0.00 | 0.13 |
 
 ### Tabuleiros difíceis (10)
 
 | Método | Resolvidos | Respeitando as pistas | Tempo médio (s) | Violações residuais (média) | Reparos (média) |
 |---|---|---|---|---|---|
-| LTN | 14/30 | 14/30 | 9.55 | 5.73 | 0.00 |
-| LBM | 14/30 | 14/30 | 5.79 | 2.27 | 0.00 |
-| LTN + MaxSAT(degree) | 30/30 | 14/30 | 15.06 | 0.00 | 0.73 |
-| LBM + MaxSAT(degree) | 30/30 | 15/30 | 6.12 | 0.00 | 0.53 |
+| LTN | 14/30 | 14/30 | 9.03 | 5.73 | 0.00 |
+| LBM | 14/30 | 14/30 | 5.56 | 2.27 | 0.00 |
+| LTN + MaxSAT(degree) | 30/30 | 14/30 | 14.31 | 0.00 | 0.73 |
+| LBM + MaxSAT(degree) | 30/30 | 15/30 | 5.89 | 0.00 | 0.53 |
 
 ### Heurísticas do MaxSAT
 
 | Solver | Heurística | Resolvidos | Respeitando as pistas | Nº médio de reparos | Reparos (só onde houve reparo) | Iterações do laço (média) | Tempo médio (s) |
 |---|---|---|---|---|---|---|---|
-| LTN | degree | 90/90 | 62/90 | 0.53 | 1.55 | 1.53 | 12.56 |
-| LTN | random | 90/90 | 63/90 | 0.47 | 1.35 | 1.47 | 11.70 |
-| LTN | greedy | 90/90 | 62/90 | 0.53 | 1.55 | 1.53 | 12.76 |
-| LBM | degree | 90/90 | 71/90 | 0.23 | 1.00 | 1.23 | 3.55 |
-| LBM | random | 90/90 | 71/90 | 0.23 | 1.00 | 1.23 | 3.46 |
-| LBM | greedy | 90/90 | 71/90 | 0.23 | 1.00 | 1.23 | 3.53 |
+| LTN | degree | 90/90 | 62/90 | 0.53 | 1.55 | 1.53 | 11.21 |
+| LTN | random | 90/90 | 63/90 | 0.47 | 1.35 | 1.47 | 10.22 |
+| LTN | greedy | 90/90 | 62/90 | 0.53 | 1.55 | 1.53 | 10.98 |
+| LBM | degree | 90/90 | 71/90 | 0.23 | 1.00 | 1.23 | 3.23 |
+| LBM | random | 90/90 | 71/90 | 0.23 | 1.00 | 1.23 | 3.16 |
+| LBM | greedy | 90/90 | 71/90 | 0.23 | 1.00 | 1.23 | 3.20 |
 
 ### Heurísticas nos tabuleiros inconsistentes (0 soluções)
 
 | Solver | Heurística | Resolvidos | Nº médio de reparos | Tempo médio (s) |
 |---|---|---|---|---|
-| LTN | degree | 18/18 | 1.56 | 29.25 |
-| LTN | random | 18/18 | 1.28 | 25.78 |
-| LTN | greedy | 18/18 | 1.56 | 29.48 |
-| LBM | degree | 18/18 | 1.00 | 12.04 |
-| LBM | random | 18/18 | 1.00 | 11.94 |
-| LBM | greedy | 18/18 | 1.00 | 12.06 |
+| LTN | degree | 18/18 | 1.56 | 26.66 |
+| LTN | random | 18/18 | 1.28 | 23.07 |
+| LTN | greedy | 18/18 | 1.56 | 26.54 |
+| LBM | degree | 18/18 | 1.00 | 11.12 |
+| LBM | random | 18/18 | 1.00 | 10.85 |
+| LBM | greedy | 18/18 | 1.00 | 11.00 |
 
 ## Seção 3.1 — Comparação direta LTN x LBM
 
@@ -99,26 +99,26 @@ LTN e LBM foram executados com a **mesma semente** em cada tabuleiro. As tabelas
 
 | Dificuldade | Tempo médio LTN (s) | Tempo médio LBM (s) | Só pares resolvidos: LTN (s) | Só pares resolvidos: LBM (s) | LBM mais rápido em |
 |---|---|---|---|---|---|
-| fácil | 6.75 | 1.48 | 3.80 | 0.99 | 28/30 |
-| médio | 7.49 | 3.05 | 3.36 | 1.38 | 26/30 |
-| difícil | 9.55 | 5.79 | 3.41 | 0.11 | 29/30 |
-| todos | 7.93 | 3.44 | 3.56 | 0.93 | 83/90 |
+| fácil | 5.28 | 1.17 | 3.03 | 0.73 | 28/30 |
+| médio | 6.28 | 2.46 | 2.73 | 1.29 | 25/30 |
+| difícil | 9.03 | 5.56 | 3.29 | 0.08 | 29/30 |
+| todos | 6.86 | 3.06 | 2.98 | 0.78 | 82/90 |
 
 ### 3. Estabilidade (3 sementes)
 
 | Método | Tabuleiros com solução diferente entre sementes | Tabuleiros em que sucesso/falha muda com a semente | Variância média do tempo (s²) | Variância média das violações residuais |
 |---|---|---|---|---|
-| LTN | 19/30 | 10/30 | 19.414 | 11.522 |
-| LBM | 13/30 | 3/30 | 8.023 | 5.344 |
+| LTN | 19/30 | 10/30 | 15.065 | 11.522 |
+| LBM | 13/30 | 3/30 | 6.437 | 5.344 |
 
 | Método | Dificuldade | Var. tempo (s²) | Var. violações | Soluções distintas (média por tabuleiro) |
 |---|---|---|---|---|
-| LTN | fácil | 28.002 | 6.267 | 1.60 |
-| LTN | médio | 25.881 | 11.900 | 1.80 |
-| LTN | difícil | 4.359 | 16.400 | 2.50 |
-| LBM | fácil | 10.909 | 0.533 | 1.10 |
-| LBM | médio | 10.315 | 14.700 | 1.20 |
-| LBM | difícil | 2.844 | 0.800 | 2.70 |
+| LTN | fácil | 16.844 | 6.267 | 1.60 |
+| LTN | médio | 23.925 | 11.900 | 1.80 |
+| LTN | difícil | 4.425 | 16.400 | 2.50 |
+| LBM | fácil | 6.744 | 0.533 | 1.10 |
+| LBM | médio | 8.593 | 14.700 | 1.20 |
+| LBM | difícil | 3.974 | 0.800 | 2.70 |
 
 ### 4. Qualidade e matriz de concordância (todos os pares)
 

@@ -56,19 +56,19 @@ resolvidos sem alterar nenhuma pista original. Cada linha agrega 10 tabuleiros
 
 | Método | Resolvidos | Respeitando as pistas | Tempo médio (s) | Violações residuais |
 |---|---|---|---|---|
-| LTN | 24/30 | 24/30 | 6.75 | 1.27 |
-| LBM | 29/30 | 29/30 | 1.48 | 0.13 |
-| LTN + MaxSAT(degree) | 30/30 | 25/30 | 9.90 | 0.00 |
-| LBM + MaxSAT(degree) | 30/30 | 30/30 | 1.55 | 0.00 |
+| LTN | 24/30 | 24/30 | 5.28 | 1.27 |
+| LBM | 29/30 | 29/30 | 1.17 | 0.13 |
+| LTN + MaxSAT(degree) | 30/30 | 25/30 | 8.15 | 0.00 |
+| LBM + MaxSAT(degree) | 30/30 | 30/30 | 1.24 | 0.00 |
 
 ### 2.2 Tabuleiros médios (10)
 
 | Método | Resolvidos | Respeitando as pistas | Tempo médio (s) | Violações residuais |
 |---|---|---|---|---|
-| LTN | 21/30 | 21/30 | 7.49 | 2.43 |
-| LBM | 26/30 | 26/30 | 3.05 | 1.30 |
-| LTN + MaxSAT(degree) | 30/30 | 23/30 | 12.74 | 0.00 |
-| LBM + MaxSAT(degree) | 30/30 | 26/30 | 2.99 | 0.00 |
+| LTN | 21/30 | 21/30 | 6.28 | 2.43 |
+| LBM | 26/30 | 26/30 | 2.46 | 1.30 |
+| LTN + MaxSAT(degree) | 30/30 | 23/30 | 11.19 | 0.00 |
+| LBM + MaxSAT(degree) | 30/30 | 26/30 | 2.56 | 0.00 |
 
 Das 30 execuções, 3 são do tabuleiro inconsistente, que nenhum solver puro
 consegue resolver: o teto para LTN e LBM é 27/30.
@@ -77,10 +77,10 @@ consegue resolver: o teto para LTN e LBM é 27/30.
 
 | Método | Resolvidos | Respeitando as pistas | Tempo médio (s) | Violações residuais |
 |---|---|---|---|---|
-| LTN | 14/30 | 14/30 | 9.55 | 5.73 |
-| LBM | 14/30 | 14/30 | 5.79 | 2.27 |
-| LTN + MaxSAT(degree) | 30/30 | 14/30 | 15.06 | 0.00 |
-| LBM + MaxSAT(degree) | 30/30 | 15/30 | 6.12 | 0.00 |
+| LTN | 14/30 | 14/30 | 9.03 | 5.73 |
+| LBM | 14/30 | 14/30 | 5.56 | 2.27 |
+| LTN + MaxSAT(degree) | 30/30 | 14/30 | 14.31 | 0.00 |
+| LBM + MaxSAT(degree) | 30/30 | 15/30 | 5.89 | 0.00 |
 
 Aqui 15 das 30 execuções são de tabuleiros inconsistentes: o teto dos solvers
 puros é 15/30, e os dois ficam em 14/30.
@@ -89,12 +89,12 @@ puros é 15/30, e os dois ficam em 14/30.
 
 | Solver | Heurística | Resolvidos | Respeitando as pistas | Nº médio de reparos | Tempo médio (s) |
 |---|---|---|---|---|---|
-| LTN | degree | 90/90 | 62/90 | 0.53 | 12.56 |
-| LTN | random | 90/90 | 63/90 | 0.47 | 11.70 |
-| LTN | greedy | 90/90 | 62/90 | 0.53 | 12.76 |
-| LBM | degree | 90/90 | 71/90 | 0.23 | 3.55 |
-| LBM | random | 90/90 | 71/90 | 0.23 | 3.46 |
-| LBM | greedy | 90/90 | 71/90 | 0.23 | 3.53 |
+| LTN | degree | 90/90 | 62/90 | 0.53 | 11.21 |
+| LTN | random | 90/90 | 63/90 | 0.47 | 10.22 |
+| LTN | greedy | 90/90 | 62/90 | 0.53 | 10.98 |
+| LBM | degree | 90/90 | 71/90 | 0.23 | 3.23 |
+| LBM | random | 90/90 | 71/90 | 0.23 | 3.16 |
+| LBM | greedy | 90/90 | 71/90 | 0.23 | 3.20 |
 
 Nos 6 tabuleiros inconsistentes calculamos por força bruta o **ótimo do
 MaxSAT**: o menor número de pistas que precisa ser removido para o tabuleiro
@@ -146,18 +146,18 @@ que os dois resolvem o tabuleiro tem várias soluções.
 (Tabela completa, linha por linha, em `results/comparacao.md`.)
 
 **2. Qual convergiu primeiro?** O **LBM**, em todas as dificuldades: foi mais
-rápido em 83 dos 90 pares.
+rápido em 82 dos 90 pares.
 
 | Dificuldade | LTN (s) | LBM (s) | Só pares em que ambos resolvem: LTN (s) | LBM (s) | LBM mais rápido |
 |---|---|---|---|---|---|
-| fácil | 6.75 | 1.48 | 3.80 | 0.99 | 28/30 |
-| médio | 7.49 | 3.05 | 3.36 | 1.38 | 26/30 |
-| difícil | 9.55 | 5.79 | 3.41 | 0.11 | 29/30 |
+| fácil | 5.28 | 1.17 | 3.03 | 0.73 | 28/30 |
+| médio | 6.28 | 2.46 | 2.73 | 1.29 | 25/30 |
+| difícil | 9.03 | 5.56 | 3.29 | 0.08 | 29/30 |
 
 A diferença diminui com a dificuldade quando olhamos todas as execuções, porque
 no difícil há muitos tabuleiros inconsistentes, e aí o LBM gasta o orçamento
 inteiro (3 cadeias de 20 000 passos) antes de desistir. Quando os dois
-resolvem, o LBM fica mais rápido no difícil (0,11 s): com poucas pistas e várias
+resolvem, o LBM fica mais rápido no difícil (0,08 s): com poucas pistas e várias
 soluções, a cadeia acha uma solução em poucas centenas de passos. Parte da
 vantagem é de implementação: o LTNtorch tem overhead de ~50 ms por iteração
 (cada passo reconstrói as fórmulas), enquanto o SA recalcula, a cada
@@ -167,8 +167,8 @@ movimento, só as cláusulas que mencionam as variáveis alteradas.
 
 | Método | Tabuleiros com solução diferente entre sementes | Tabuleiros em que sucesso/falha muda com a semente | Variância média do tempo (s²) | Variância média das violações residuais |
 |---|---|---|---|---|
-| LTN | 19/30 | 10/30 | 19.41 | 11.52 |
-| LBM | 13/30 | 3/30 | 8.02 | 5.34 |
+| LTN | 19/30 | 10/30 | 15.07 | 11.52 |
+| LBM | 13/30 | 3/30 | 6.44 | 5.34 |
 
 As soluções do LTN variam com a semente porque a inicialização do tensor é
 aleatória: sementes diferentes caem em bacias de atração diferentes, e em 10
