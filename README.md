@@ -2,9 +2,13 @@
 
 **Disciplina:** Inteligência Artificial Neuro-Simbólica
 **Professor:** Edjard Mota — ICOMP/UFAM
-**Prazo:** 3 semanas (ver ENUNCIADO.pdf)
+**Prazo:** 17 de dezembro de 2026
 
-Este é um template. Faça fork e entregue o link do seu repositório GitHub.
+**Equipe:** Romário Andrade, Gabriel Rodrigues e Joshua Tadeu
+
+Implementação e comparação de três formas de raciocinar sobre as regras do
+Sudoku 4x4 — LTN (gradiente), LBM (amostragem) e reparo MaxSAT —, com
+experimentos em 30 tabuleiros e análise crítica em [`docs/ANALISE.md`](docs/ANALISE.md).
 
 ---
 
@@ -57,12 +61,18 @@ No Windows, o comando de ativação é:
 Com o ambiente virtual ativo, execute:
 
 ```bash
-python -m sudoku.kb
+python -c "from sudoku.kb import build_kb; print(len(build_kb([[0]*4]*4)))"
+python -c "import ltn; print(hasattr(ltn, 'Quantifier'))"
 ```
 
-Deve aparecer um `NotImplementedError` — **isso é o esperado**, porque as
-funções ainda são stubs vazios que você vai implementar. Se aparecer esse
-erro, sua instalação está correta.
+A primeira linha deve imprimir **448** (cláusulas R1–R4) e a segunda **True**
+(confirma que o pacote `ltn` instalado é o **LTNtorch**).
+
+> **Atenção — pacote do LTN.** O `requirements.txt` original pedia `ltn>=2.0`,
+> que é a versão **TensorFlow** do LTN e não tem a API usada pelo template.
+> Este repositório usa o **LTNtorch** (`pip install LTNtorch`, importado como
+> `ltn`). Se você já tinha o pacote antigo instalado, remova-o antes:
+> `pip uninstall -y ltn tensorflow && pip install LTNtorch`.
 
 ---
 
@@ -70,24 +80,30 @@ erro, sua instalação está correta.
 
 ```
 trabalho3-sudoku/
-├── README.md                        ← este arquivo (atualize ao terminar)
-├── ENUNCIADO.tex / .pdf             ← enunciado completo
+├── README.md                        ← este arquivo (instruções e resultados)
 ├── requirements.txt
 ├── .gitignore
 ├── docs/
 │   ├── teoria.md                    ← leitura obrigatória
 │   ├── neurosymbolic_resumo.md      ← resumo de NeSy AI
-│   └── ANALISE.md                   ← template que você preenche (entrega)
+│   └── ANALISE.md                   ← análise crítica e rastros de resolução
 ├── sudoku/
 │   ├── __init__.py
-│   ├── kb.py                        ← cláusulas R1–R5 (TODO)
-│   ├── ltn_solver.py                ← solucionador LTN (TODO em R2–R4)
-│   ├── lbm_solver.py                ← solucionador LBM (TODO)
-│   ├── maxsat_repair.py             ← laço MaxSAT (TODO)
-│   ├── experiments.py               ← reprodução dos experimentos (TODO)
-│   └── _grader.py                   ← NÃO MODIFICAR (uso do professor)
-└── data/
-    └── sample_boards.csv            ← 6 tabuleiros de exemplo
+│   ├── kb.py                        ← cláusulas R1–R5 (448 + nº de pistas)
+│   ├── ltn_solver.py                ← solucionador LTN (LTNtorch + Adam)
+│   ├── lbm_solver.py                ← solucionador LBM (energia + simulated annealing)
+│   ├── maxsat_repair.py             ← laço MaxSAT com heurísticas degree/random/greedy
+│   ├── experiments.py               ← roda todos os métodos no benchmark
+│   ├── generate_benchmark.py        ← gera os 30 tabuleiros (10 por dificuldade)
+│   ├── compare.py                   ← tabelas do relatório (seção 2 e 3.1)
+│   └── traces.py                    ← rastros completos de resolução (seção 4)
+├── data/
+│   ├── sample_boards.csv            ← 6 tabuleiros de exemplo (template)
+│   └── benchmark.csv                ← benchmark de 30 tabuleiros
+└── results/
+    ├── results.csv                  ← uma linha por (tabuleiro × método × heurística × semente)
+    ├── comparacao.md                ← tabelas geradas por compare.py
+    └── traces.md                    ← rastros gerados por traces.py
 ```
 
 ---
@@ -188,42 +204,79 @@ Isso salva um `.cnf` por instância, útil para debug.
 
 ## Como rodar os experimentos
 
-Depois de implementar tudo, execute a partir da raiz do projeto:
+Execute a partir da raiz do projeto, com o ambiente virtual ativo:
 
 ```bash
-python -m sudoku.experiments \
-    --benchmark data/sample_boards.csv \
-    --out results.csv \
-    --methods ltn lbm ltn+maxsat lbm+maxsat \
-    --timeout 120
+# 1. (opcional) regenerar o benchmark — semente fixa, sai sempre igual
+python -m sudoku.generate_benchmark --out data/benchmark.csv
+
+# 2. rodar tudo: ltn, lbm, ltn+maxsat e lbm+maxsat x {degree, random, greedy}
+#    x sementes {0, 1, 2} = 720 execuções, em paralelo (~20 min em 8 núcleos)
+python -m sudoku.experiments --benchmark data/benchmark.csv --out results/results.csv
+
+# 3. tabelas do relatório (seção 2 e comparação par a par da seção 3.1)
+python -m sudoku.compare --results results/results.csv --out results/comparacao.md
+
+# 4. rastros completos de resolução (seção 4 do ANALISE.md)
+python -m sudoku.traces --benchmark data/benchmark.csv --out results/traces.md
 ```
 
-Isso gera `results.csv` com uma linha por (tabuleiro × método).
+Opções úteis do `experiments.py`: `--methods`, `--heuristics`, `--seeds`,
+`--workers` (padrão: nº de núcleos).
+
+**Benchmark** (`data/benchmark.csv`): os 6 tabuleiros do template mais 24
+gerados com semente fixa.
+
+| Dificuldade | Critério | Observação |
+|---|---|---|
+| fácil | 6 pistas, solução única | |
+| médio | 4 pistas, solução única | inclui 1 tabuleiro inconsistente vindo do template |
+| difícil | 4 pistas | 5 inconsistentes (0 soluções, exigem MaxSAT) e 5 com 2–6 soluções |
 
 ---
 
-## Entregáveis (no seu repositório GitHub)
+## Resultados
 
-1. Código com **todos os `TODO`/`NotImplementedError` resolvidos**.
-2. `docs/ANALISE.md` preenchido (≥ 1200 palavras).
-3. `README.md` **atualizado** com:
-   - instruções de reprodução dos seus experimentos;
-   - tabela com os resultados obtidos;
-   - link para o vídeo de demonstração (opcional).
-4. (Opcional, +5%) `relatorio.pdf` ≤ 6 páginas, formato SBC.
+30 tabuleiros × 3 sementes (0, 1, 2) = 30 execuções por célula da tabela.
+**Resolvidos** = solução final sem violações de R1–R4. **Respeitando as
+pistas** = resolvidos sem alterar nenhuma pista original (o MaxSAT pode
+relaxar pistas; em tabuleiro inconsistente isso é inevitável).
+MaxSAT com a heurística `degree`. Tabelas completas em
+[`results/comparacao.md`](results/comparacao.md) e rastros em
+[`results/traces.md`](results/traces.md).
 
----
+| Método | Fácil: resolvidos | Fácil: tempo (s) | Médio: resolvidos | Médio: tempo (s) | Difícil: resolvidos | Difícil: tempo (s) |
+|---|---|---|---|---|---|---|
+| LTN | 24/30 | 6.75 | 21/30 | 7.49 | 14/30 | 9.55 |
+| LBM | 29/30 | 1.48 | 26/30 | 3.05 | 14/30 | 5.79 |
+| LTN + MaxSAT | 30/30 (25 respeitando as pistas) | 9.90 | 30/30 (23) | 12.74 | 30/30 (14) | 15.06 |
+| LBM + MaxSAT | 30/30 (30) | 1.55 | 30/30 (26) | 2.99 | 30/30 (15) | 6.12 |
 
-## Equipes
+Os tabuleiros inconsistentes (1 médio e 5 difíceis) não têm solução: nenhum
+solver puro os resolve, e o MaxSAT os resolve relaxando pistas.
 
-- **3 a 6 pessoas**.
-- Um repositório por equipe.
-- O `ANALISE.md` deve indicar **quem escreveu qual seção**.
-- Discussão entre equipes é permitida; **compartilhar código é proibido**.
+**Heurísticas do MaxSAT** (90 execuções cada):
 
----
+| Solver | Heurística | Respeitando as pistas | Reparos (média) | Tempo médio (s) |
+|---|---|---|---|---|
+| LTN | degree | 62/90 | 0.53 | 12.56 |
+| LTN | random | 63/90 | 0.47 | 11.70 |
+| LTN | greedy | 62/90 | 0.53 | 12.76 |
+| LBM | degree | 71/90 | 0.23 | 3.55 |
+| LBM | random | 71/90 | 0.23 | 3.46 |
+| LBM | greedy | 71/90 | 0.23 | 3.53 |
 
-## Dúvidas
+### Decisões de implementação
 
-- Abra uma **issue** no repositório da disciplina.
-- Ou mande e-mail para `edjard@icomp.ufam.edu.br`.
+- **LTN:** LTNtorch; `Exists` por soma probabilística `1 − ∏(1 − x)` em vez do
+  pMean padrão (com pMean o treino estagna em sat ≈ 0.47 sem escolher um número
+  por célula); inicialização aleatória N(0, 0.1) por semente; Adam com lr = 0.05;
+  para quando o tabuleiro discretizado (argmax) não viola R1–R4.
+- **LBM:** energia `E = λ Σ φᵢ` (λ = 10) e simulated annealing com
+  Metropolis-Hastings, τ de 10 a 0.5, até 3 cadeias de 20 000 passos. As pistas
+  ficam presas (evidência observada) e, além do flip de um bit, há uma proposta
+  de "mover célula" (trocar o one-hot inteiro); só com flips o SA resolvia
+  ≤ 2/20 execuções.
+- **MaxSAT:** R1–R4 hard, R5 soft. As candidatas a reset são as pistas que
+  aparecem em cláusulas violadas (ou, se não houver, as pistas vizinhas das
+  células em conflito).
