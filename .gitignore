@@ -3,5 +3,7 @@ __pycache__/
 *.pyc
 out.csv
 *.pdf
-!ENUNCIADO.pdf
 .idea
+.DS_Store
+*.aux
+*.log
