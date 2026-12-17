@@ -20,8 +20,6 @@ from .lbm_solver import LogicalBoltzmannMachine
 from .maxsat_repair import repair, violations_by_rule
 
 HARD = build_kb([[0] * N for _ in range(N)])      # R1–R4 (448 cláusulas)
-LTN_MAX_ITER = 300      # toda execução que convergiu nos testes usou <= 130
-MAXSAT_MAX_ITER = 6
 
 
 def load_benchmark(path: Path) -> pd.DataFrame:
@@ -39,14 +37,19 @@ def load_benchmark(path: Path) -> pd.DataFrame:
 
 
 def _ltn_fn(seed):
-    return lambda b, seed=seed: solve_ltn(b, max_iter=LTN_MAX_ITER, seed=seed)
+    return lambda b, seed=seed: solve_ltn(b, seed=seed)   # padrões do template
 
 
 def _lbm_fn(seed):
     return lambda b, seed=seed: LogicalBoltzmannMachine(build_kb(b)).solve(b, seed=seed)
 
 
-def run_one(board, method, timeout=120.0, seed=0, heuristic="degree") -> dict:
+def run_one(board, method, timeout=120.0, seed=0) -> dict:
+    """Roda um método com a heurística padrão do MaxSAT (degree); ver `_run`."""
+    return _run(board, method, timeout, seed, "degree")
+
+
+def _run(board, method, timeout, seed, heuristic) -> dict:
     """Roda um método ('ltn'|'lbm'|'ltn+maxsat'|'lbm+maxsat').
     Retorna dict: method, heuristic, seed, solved, time, n_viol, iters,
     n_repairs, viol_R1..viol_R4, final_board (JSON) e trace (JSON).
@@ -58,8 +61,7 @@ def run_one(board, method, timeout=120.0, seed=0, heuristic="degree") -> dict:
     base = method.split("+")[0]
     fn = _ltn_fn(seed) if base == "ltn" else _lbm_fn(seed)
     if method.endswith("+maxsat"):
-        res = repair(board, fn, heuristic=heuristic, max_iter=MAXSAT_MAX_ITER,
-                     seed=seed, verbose=False)
+        res = repair(board, fn, heuristic=heuristic, seed=seed, verbose=False)
         final, iters, n_repairs = res["board"], res["iters"], res["n_repairs"]
         trace = [{k: e[k] for k in ("iter", "n_viol", "viol_by_rule",
                                     "reset_cells", "board")} for e in res["history"]]
@@ -92,7 +94,7 @@ def _job(args):
     import torch
     torch.set_num_threads(1)
     board, method, heuristic, seed, timeout, extra = args
-    r = run_one(board, method, timeout=timeout, seed=seed, heuristic=heuristic)
+    r = _run(board, method, timeout, seed, heuristic)
     r.update(extra)
     return r
 

@@ -95,39 +95,23 @@ def _degree(cell, clauses, violadas):
 # ---------------------------------------------------------------------------
 # Heurísticas
 # ---------------------------------------------------------------------------
-def heuristic_degree(board, clauses, violadas, k=1, candidates=None):
-    """Reseta as k células em mais cláusulas violadas.
+def _violated_cells(clauses, violadas):
+    """Células que aparecem em alguma cláusula violada."""
+    return sorted({cell for i in violadas for cell in _cells_of_clause(clauses[i])})
 
-    Inspirada no Breakout (Morris, 1993) / grau de conflito (Dechter, 2003):
-    a pista mais envolvida em conflitos é a mais provável de estar errada.
-    `board` é a solução proposta; `candidates` são as pistas resetáveis.
-    """
-    cands = candidates if candidates is not None else \
-        sorted({cell for i in violadas for cell in _cells_of_clause(clauses[i])})
+
+def _pick_degree(board, clauses, violadas, k, cands):
     ranked = sorted(cands, key=lambda cell: _degree(cell, clauses, violadas),
                     reverse=True)
     return ranked[:k]
 
 
-def heuristic_random(board, clauses, violadas, k=1, rng=None, candidates=None):
-    """Escolhe k células aleatórias entre as violadas (baseline, Selman et al. 1994)."""
+def _pick_random(board, clauses, violadas, k, rng, cands):
     rng = rng or random.Random()
-    cands = candidates if candidates is not None else \
-        sorted({cell for i in violadas for cell in _cells_of_clause(clauses[i])})
     return rng.sample(list(cands), min(k, len(cands)))
 
 
-def heuristic_greedy(board, clauses, violadas, k=1, candidates=None):
-    """Para cada célula candidata, testa reset e conta violações restantes;
-    escolhe as k que mais reduzem (análoga a Cai & Lei, 2020).
-
-    "Testar o reset" = liberar a célula e deixá-la assumir o melhor valor
-    possível (1..4) na solução proposta; o escore é o nº de violações que
-    sobram. Empates são desfeitos pelo grau (heurística degree).
-    """
-    cands = candidates if candidates is not None else \
-        sorted({cell for i in violadas for cell in _cells_of_clause(clauses[i])})
-
+def _pick_greedy(board, clauses, violadas, k, cands):
     def remaining(cell):
         r, c = cell
         best = None
@@ -142,6 +126,33 @@ def heuristic_greedy(board, clauses, violadas, k=1, candidates=None):
               for cell in cands]
     scored.sort()
     return [cell for (_, _, cell) in scored[:k]]
+
+
+def heuristic_degree(board, clauses, violadas, k=1):
+    """Reseta as k células em mais cláusulas violadas.
+
+    Inspirada no Breakout (Morris, 1993) / grau de conflito (Dechter, 2003):
+    a célula mais envolvida em conflitos é a mais provável de estar errada.
+    `board` é a solução proposta. No laço `repair`, as candidatas são só as
+    pistas (ver `candidate_cells`).
+    """
+    return _pick_degree(board, clauses, violadas, k, _violated_cells(clauses, violadas))
+
+
+def heuristic_random(board, clauses, violadas, k=1, rng=None):
+    """Escolhe k células aleatórias entre as violadas (baseline, Selman et al. 1994)."""
+    return _pick_random(board, clauses, violadas, k, rng, _violated_cells(clauses, violadas))
+
+
+def heuristic_greedy(board, clauses, violadas, k=1):
+    """Para cada célula candidata, testa reset e conta violações restantes;
+    escolhe as k que mais reduzem (análoga a Cai & Lei, 2020).
+
+    "Testar o reset" = liberar a célula e deixá-la assumir o melhor valor
+    possível (1..4) na solução proposta; o escore é o nº de violações que
+    sobram. Empates são desfeitos pelo grau (heurística degree).
+    """
+    return _pick_greedy(board, clauses, violadas, k, _violated_cells(clauses, violadas))
 
 
 HEURISTICS = {
@@ -234,12 +245,13 @@ def repair(board, solver_fn, clauses=None, heuristic="degree",
             break
 
         cands = candidate_cells(current, hard, violadas)
+        # mesmas regras das heurísticas públicas, restritas às pistas candidatas
         if heuristic == "random":
-            chosen = heuristic_random(sol, hard, violadas, k=k_reset, rng=rng,
-                                      candidates=cands)
+            chosen = _pick_random(sol, hard, violadas, k_reset, rng, cands)
+        elif heuristic == "greedy":
+            chosen = _pick_greedy(sol, hard, violadas, k_reset, cands)
         else:
-            chosen = HEURISTICS[heuristic](sol, hard, violadas, k=k_reset,
-                                           candidates=cands)
+            chosen = _pick_degree(sol, hard, violadas, k_reset, cands)
         for (r, c) in chosen:
             current[r - 1][c - 1] = 0
         relaxed.extend(chosen)

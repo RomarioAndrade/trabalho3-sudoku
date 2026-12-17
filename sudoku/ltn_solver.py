@@ -161,18 +161,21 @@ def _count_rule_violations(sol, hard_clauses) -> int:
     return viol
 
 
-def solve(board, max_iter=500, lr=5e-2, lambda_prefilled=10.0, seed=0,
-          check_every=10) -> dict:
+CHECK_EVERY = 10   # a cada quantas iterações o tabuleiro é checado contra R1–R4
+
+
+def solve(board, max_iter=2000, lr=1e-2, lambda_prefilled=10.0, seed=0) -> dict:
     """Loop de treino com Adam. Retorna dict com 'board', 'sat', 'iters',
     'converged', 'trace', 'n_viol', 'rules' e 'time'.
 
     - A inicialização é aleatória (N(0, 0.1)) e controlada por `seed`, para
       que sementes diferentes possam levar a soluções diferentes.
-    - A cada `check_every` passos o tabuleiro é discretizado (argmax) e
-      checado contra R1–R4; o treino para quando não há violações.
-    - lr=5e-2 e max_iter=500: nos testes, toda execução que convergiu levou
-      <= 130 iterações; com lr=1e-2 leva ~3x mais.
+    - Critério de parada: a cada CHECK_EVERY passos o tabuleiro é discretizado
+      (argmax) e checado contra R1–R4; o treino para quando não há violações
+      ou quando chega a `max_iter`.
+    - Os experimentos usam os padrões do template (max_iter=2000, lr=1e-2).
     """
+    check_every = CHECK_EVERY
     torch.manual_seed(seed)
     model = LTNSudoku()
     with torch.no_grad():

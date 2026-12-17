@@ -14,9 +14,13 @@ from .kb import Clause, var_index, N
 
 
 class LogicalBoltzmannMachine:
+    TRACE_EVERY = 500   # passos entre dois registros do trace
+    P_CELL = 0.8        # probabilidade da proposta "mover célula" (senão, flip)
+
     def __init__(self, clauses: List[Clause], lam: float = 10.0):
         self.clauses = clauses
         self.lam = lam
+        self.free_cells = None   # células que o SA pode mudar (None = todas)
         self._clause_idx = self._precompute()
         # var_to_clauses[j] = índices das cláusulas que mencionam a variável j.
         # Ao trocar x_j, só essas cláusulas mudam de valor -> delta de energia local.
@@ -90,17 +94,22 @@ class LogicalBoltzmannMachine:
         return [(base + kk, 1.0 if kk == k else 0.0) for kk in range(N)
                 if x[base + kk] != (1.0 if kk == k else 0.0)]
 
-    def sample(self, x_init, n_steps=20_000, tau_init=10.0, tau_final=0.5,
-               rng=None, trace_every=500, p_cell=0.8, free_cells=None):
+    def sample(self, x_init, n_steps=20_000, tau_init=5.0, tau_final=0.05,
+               rng=None):
         """SA com Metropolis-Hastings. Retorna (best_x, best_energy, trace).
 
         A cada passo propõe uma mudança (flip de um bit ou move de célula, ver
         `_propose`) e aceita com probabilidade min(1, exp(-dE / tau)). A
         temperatura cai geometricamente de tau_init a tau_final. Para cedo se
         E = 0. O trace é lista de (step, energy, n_viol).
+
+        Só as células em `self.free_cells` são propostas (None = todas);
+        `solve` preenche esse atributo com as células sem pista.
         """
         rng = rng or np.random.default_rng()
+        trace_every, p_cell = self.TRACE_EVERY, self.P_CELL
         x = np.array(x_init, dtype=float)
+        free_cells = self.free_cells
         if free_cells is None:
             free_cells = np.arange(N * N)
         if len(free_cells) == 0:
@@ -136,14 +145,13 @@ class LogicalBoltzmannMachine:
         """
         rng = np.random.default_rng(seed)
         t0 = time.time()
-        free = np.array([(r * N + c) for r in range(N) for c in range(N)
-                         if board[r][c] == 0])
+        self.free_cells = np.array([(r * N + c) for r in range(N) for c in range(N)
+                                    if board[r][c] == 0])   # pistas ficam presas
         best = None
         total_steps = 0
         for restart in range(n_restarts):
             x0 = board_to_state(board, rng=rng)
-            x, e, trace = self.sample(x0, n_steps=n_steps, rng=rng,
-                                      free_cells=free)
+            x, e, trace = self.sample(x0, n_steps=n_steps, rng=rng)
             total_steps += trace[-1][0]
             if best is None or e < best["energy"]:
                 best = {"x": x, "energy": e, "trace": trace, "restart": restart}

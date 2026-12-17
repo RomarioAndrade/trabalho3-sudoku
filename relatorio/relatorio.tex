@@ -27,11 +27,13 @@ uma Comparação entre LTN, LBM e Reparo MaxSAT}
   base (448 clauses) for 4$\times$4 Sudoku: Logic Tensor Networks (reasoning by
   gradient descent), a Logical Boltzmann Machine (reasoning by sampling with
   simulated annealing) and a MaxSAT-style repair loop that relaxes clues when
-  the solver fails. On 30 boards (90 paired runs), the LBM solved more
-  instances (69 vs.\ 59), was faster in 82 of 90 pairs and was more stable
-  across seeds. Both methods agree whenever the solution is unique. MaxSAT
-  repair solves every board, including the six inconsistent ones, but with the
-  LTN it discards correct clues in about 10 of 72 consistent cases.
+  the solver fails. With the default parameters of the assignment template, on
+  30 boards (90 paired runs) the LTN solved more instances (59 vs.\ 47), while
+  the LBM was faster in 76 of 90 pairs (6.0 s vs.\ 38.4 s on average) and far
+  more stable in running time. Both methods agree whenever the solution is
+  unique. MaxSAT repair solves every board, including the six inconsistent
+  ones, but it also relaxes correct clues when the solver merely fails: in 10
+  of 72 consistent cases with the LTN and in 20 with the LBM.
 \end{abstract}
 
 \begin{resumo}
@@ -39,12 +41,14 @@ uma Comparação entre LTN, LBM e Reparo MaxSAT}
   proposicional (448 cláusulas) do Sudoku 4$\times$4: Logic Tensor Networks
   (raciocínio por gradiente), uma Logical Boltzmann Machine (raciocínio por
   amostragem com simulated annealing) e um laço de reparo no estilo MaxSAT, que
-  relaxa pistas quando o solver falha. Em 30 tabuleiros (90 execuções pareadas),
-  a LBM resolveu mais instâncias (69 contra 59), foi mais rápida em 82 dos 90
-  pares e mais estável entre sementes. Os dois métodos concordam sempre que a
-  solução é única. O reparo MaxSAT resolve todos os tabuleiros, inclusive os
-  seis inconsistentes, mas com a LTN descarta pistas corretas em cerca de 10
-  dos 72 casos consistentes.
+  relaxa pistas quando o solver falha. Com os parâmetros padrão do template, em
+  30 tabuleiros (90 execuções pareadas) a LTN resolveu mais instâncias (59
+  contra 47), enquanto a LBM foi mais rápida em 76 dos 90 pares (6,0\,s contra
+  38,4\,s em média) e muito mais estável no tempo. Os dois métodos concordam
+  sempre que a solução é única. O reparo MaxSAT resolve todos os tabuleiros,
+  inclusive os seis inconsistentes, mas também relaxa pistas corretas quando o
+  solver apenas falha: em 10 dos 72 casos consistentes com a LTN e em 20 com a
+  LBM.
 \end{resumo}
 
 \section{Introdução}
@@ -82,8 +86,9 @@ de verdade $X \in [0,1]^{64}$. Usamos a biblioteca LTNtorch com t-norma
 produto, implicação de Reichenbach e $\forall$ por \emph{pMeanError} ($p=2$).
 A perda é $\mathcal{L} = 1 - \mathrm{SatAgg}(R_1,\dots,R_4) + \lambda
 \mathcal{L}_{\text{prefilled}}$, com $\lambda = 10$, otimizada com Adam
-($\text{lr}=0{,}05$, até 300 iterações). A solução é $\arg\max_k X_{r,c,k}$, e
-o treino para quando o tabuleiro discretizado não viola R1--R4.
+($\text{lr}=0{,}01$, até 2000 iterações, os padrões do template). A solução
+é $\arg\max_k X_{r,c,k}$; a cada 10 iterações o tabuleiro discretizado é
+checado, e o treino para quando ele não viola R1--R4.
 
 O quantificador existencial padrão do LTN (\emph{pMean}) fez o treino estagnar
 em $\mathrm{sat} \approx 0{,}47$: a média dá a mesma nota a ``um valor em 1 e
@@ -99,20 +104,20 @@ Cada cláusula $C_i$ vira $\phi_i(\mathbf{x}) = \prod_{\ell \in C_i}(1 -
 \phi_i(\mathbf{x})$, com $\lambda=10$. Como $E=0$ exatamente nos modelos da KB,
 $p(\mathbf{x}) \propto e^{-E(\mathbf{x})/\tau}$ concentra a massa nas
 soluções. A inferência é simulated annealing com Metropolis-Hastings ($\tau$ de
-10 a 0,5, até 3 cadeias de 20\,000 passos). Duas decisões foram necessárias.
+5 a 0,05, até 3 cadeias de 20\,000 passos, os padrões do template). Duas decisões foram necessárias.
 Primeiro, as pistas são evidência observada e ficam presas (\emph{clamped}),
 como as unidades visíveis de um RBM na inferência; sem isso, a cadeia
 encontrava um Sudoku válido que violava pistas e ficava nele. Segundo, além do
 \emph{flip} de um bit, usamos uma proposta de ``mover célula'' (trocar o
 \emph{one-hot} inteiro): só com \emph{flips}, mudar o número de uma célula exige
 passar por estados com várias violações, e o SA resolvia no máximo 2 de 20
-execuções de teste; com as duas mudanças, 20 de 20.
+execuções de teste.
 
 \subsection{Reparo MaxSAT}
 
 R1--R4 são cláusulas \emph{hard} e as pistas (R5) são \emph{soft}. A cada
 iteração o solver propõe uma solução; se ela viola R1--R4, uma heurística
-escolhe uma pista para resetar, e o solver é chamado de novo (até 6
+escolhe uma pista para resetar, e o solver é chamado de novo (até 10
 iterações). As candidatas são as pistas que aparecem em cláusulas violadas ou,
 se não houver, as pistas vizinhas das células em conflito. As heurísticas são:
 \textbf{degree}, a pista em mais cláusulas violadas \cite{morris1993,dechter2003};
@@ -151,68 +156,72 @@ soluções que respeitam todas as pistas originais. MaxSAT com a heurística
  & \multicolumn{2}{c}{Fácil} & \multicolumn{2}{c}{Médio} & \multicolumn{2}{c}{Difícil} \\
 Método & Resolv. & s & Resolv. & s & Resolv. & s \\
 \midrule
-LTN            & 24/30 & 5,28 & 21/30 & 6,28 & 14/30 & 9,03 \\
-LBM            & 29/30 & 1,17 & 26/30 & 2,46 & 14/30 & 5,56 \\
-LTN + MaxSAT   & 30/30 (25) & 8,15 & 30/30 (23) & 11,19 & 30/30 (14) & 14,31 \\
-LBM + MaxSAT   & 30/30 (30) & 1,24 & 30/30 (26) & 2,56 & 30/30 (15) & 5,89 \\
+LTN            & 25/30 & 25,0 & 20/30 & 35,1 & 14/30 & 55,0 \\
+LBM            & 23/30 & 4,5 & 10/30 & 7,1 & 14/30 & 6,4 \\
+LTN + MaxSAT   & 30/30 (26) & 35,6 & 30/30 (22) & 73,8 & 30/30 (14) & 74,2 \\
+LBM + MaxSAT   & 30/30 (24) & 5,7 & 30/30 (13) & 13,3 & 30/30 (15) & 9,6 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Nos 6 tabuleiros inconsistentes, o ótimo do MaxSAT (calculado por força bruta)
-é sempre remover \emph{uma} pista, e de 2 a 4 das 4 pistas servem. Com a LBM,
-as três heurísticas atingem o ótimo nas 18 execuções. Com a LTN, a
-\emph{random} atinge o ótimo em 13/18 (1,28 reparos em média) e
-\emph{degree} e \emph{greedy} em 10/18 (1,56); as duas últimas escolheram a
-mesma pista em todas as 90 execuções, pois com poucas candidatas o
-\emph{lookahead} empata e o desempate é feito pelo grau.
+é sempre remover \emph{uma} pista, e de 2 a 4 das 4 pistas servem.
+\emph{Degree} e \emph{greedy} atingem o ótimo em 13/18 execuções com a LTN e
+14/18 com a LBM, mas às vezes chegam a 3 ou 4 reparos; \emph{random} atinge
+o ótimo em 11/18 e 12/18 e nunca passa de 2. \emph{Degree} e \emph{greedy}
+escolheram a mesma pista em todas as 90 execuções, pois com poucas candidatas
+o \emph{lookahead} empata e o desempate é feito pelo grau. O \emph{timeout} de
+120\,s do template só marca a execução; 41 execuções, todas com LTN, passaram
+dele.
 
 \section{Comparação direta LTN $\times$ LBM}
 
 Os dois métodos rodaram com a mesma semente em cada tabuleiro (90 pares).
 
-\textbf{1. Solução idêntica?} Na semente 0, os dois resolveram 20 tabuleiros;
-em 17 a solução é idêntica e em 3 difere (4, 10 e 7 células), sempre em
+\textbf{1. Solução idêntica?} Na semente 0, os dois resolveram 14 tabuleiros;
+em 10 a solução é idêntica e em 4 difere (4 a 7 células), sempre em
 tabuleiros com 3 a 6 soluções. Em todo tabuleiro de solução única resolvido
-pelos dois, a solução coincide. Nas 3 sementes, 53 dos 90 pares são
-idênticos; dos 37 diferentes, 31 envolvem alguma falha.
+pelos dois, a solução coincide. Nas 3 sementes, 30 dos 90 pares são
+idênticos; dos 60 diferentes, 50 envolvem alguma falha.
 
-\textbf{2. Qual convergiu primeiro?} A LBM, em 82 dos 90 pares. Quando os dois
-resolvem, a LTN leva 3,03/2,73/3,29\,s (fácil/médio/difícil) e a LBM
-0,73/1,29/0,08\,s. No difícil a LBM é ainda mais rápida quando resolve (poucas
-pistas e várias soluções), mas sua média geral sobe porque nos tabuleiros
-inconsistentes ela gasta o orçamento inteiro antes de desistir.
+\textbf{2. Qual convergiu primeiro?} A LBM, em 76 dos 90 pares. Quando os dois
+resolvem, a LTN leva 8,1/9,6/10,8\,s (fácil/médio/difícil) e a LBM
+2,2/2,1/1,4\,s. Com $\text{lr}=0{,}01$ a LTN converge em 194 iterações em
+média, a cerca de 47\,ms cada; quando falha, gasta as 2000 iterações (cerca de
+95\,s). A LBM desiste mais barato, pois o SA recalcula só as cláusulas afetadas
+por cada movimento.
 
-\textbf{3. Estabilidade.} A LBM é mais estável: o sucesso muda com a semente em
-3 tabuleiros, contra 10 na LTN; a variância média do tempo é 6,4 contra
-15,1\,s$^2$ e a das violações residuais 5,3 contra 11,5. A solução da LBM
-varia entre sementes em 13 tabuleiros, mas 11 deles são inconsistentes ou têm
-várias soluções (a amostragem sorteia modelos diferentes, como deve); na LTN,
-9 dos 19 tabuleiros que variam têm solução única.
+\textbf{3. Estabilidade.} Em tempo, a LBM é muito mais estável: a variância
+média do tempo é 11\,s$^2$ contra 890\,s$^2$ na LTN, cujo tempo é quase
+binário (converge ou esgota as iterações). Em resultado, os dois dependem da
+semente de forma parecida: o sucesso muda com a semente em 11 tabuleiros na LTN
+e 12 na LBM, quase todos de solução única.
 
-\textbf{4. Qualidade e concordância.} Quando os dois resolvem (57 pares), as
+\textbf{4. Qualidade e concordância.} Quando os dois resolvem (40 pares), as
 soluções são igualmente válidas: 0 violações e todas as pistas preservadas. A
-matriz de concordância é: ambos resolvem 57; só LTN 2; só LBM 12; ambos falham
-19, dos quais 18 são os tabuleiros inconsistentes. Fora deles as falhas são
-quase independentes, o que indica que vêm do mecanismo de busca de cada método,
-e não de uma dificuldade intrínseca do tabuleiro.
+matriz de concordância é: ambos resolvem 40; só LTN 19; só LBM 7; ambos falham
+24, dos quais 18 são os tabuleiros inconsistentes. Os pares resolvidos por um
+só método são todos de solução única, sobretudo no nível médio (14 só da LTN):
+as falhas vêm do mecanismo de busca, e não de uma dificuldade intrínseca do
+tabuleiro.
 
 \textbf{5. Padrão de erro.} Nas falhas, as violações da LTN se distribuem em
-R2/R3/R4 = 35/35/30\%, e nunca em R1. Isso é um efeito da decodificação: o
+R2/R3/R4 = 36/33/30\%, e nunca em R1. Isso é um efeito da decodificação: o
 $\arg\max$ põe exatamente um número por célula, embora o grau de verdade fuzzy
-de R1 seja muitas vezes o menor. Os erros espalhados refletem o gradiente, que
+de R1 às vezes seja o menor. Os erros espalhados refletem o gradiente, que
 melhora todas as regras ao mesmo tempo e para num mínimo local. Na
-Figura~\ref{fig:traces} (esquerda), o grau de R3 fica parado em 0,826 por 200
-iterações enquanto as outras regras sobem: corrigir as colunas exigiria trocar
-quatro células passando por uma perda maior. A LBM é a única que viola R1 (6\%),
-pois trabalha nos bits brutos, e concentra os erros em linhas e colunas
-(R2+R3 = 81\%); com só 3 falhas em tabuleiros com solução, a amostra é pequena.
+Figura~\ref{fig:traces} (esquerda), o grau de R3 fica parado em cerca de 0,82
+da iteração 500 à 2000, enquanto as outras regras sobem para 0,93: corrigir as
+colunas exigiria trocar duas células ao mesmo tempo, passando por uma perda
+maior. A LBM é a única que viola R1 (3\%), pois trabalha nos bits brutos, e
+concentra os erros em linhas e colunas (R2+R3 = 83\%).
 
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=0.5\textwidth, height=4.6cm, xlabel={iteração do Adam},
   ylabel={grau de verdade}, ymin=0.74, ymax=0.94, legend pos=south east,
+  scaled x ticks=false, xticklabel style={/pgf/number format/1000 sep={}},
   legend style={font=\scriptsize}, tick label style={font=\scriptsize},
   label style={font=\scriptsize}, legend columns=2]
 \addplot[thick, blue] table[x=it, y=R1] {ltn_case4.dat}; \addlegendentry{R1}
@@ -231,34 +240,41 @@ pois trabalha nos bits brutos, e concentra os erros em linhas e colunas
 \end{axis}
 \end{tikzpicture}
 \caption{Esquerda: graus de verdade das regras na LTN num tabuleiro fácil com
-solução única; R3 estagna em 0,826. Direita: energia da LBM num tabuleiro
-inconsistente; a cadeia estaciona em $E=40$ (4 cláusulas de R3 que nenhuma
-configuração satisfaz).}
+solução única; R3 estagna em 0,826 até a iteração 2000. Direita: energia da LBM
+num tabuleiro inconsistente; a cadeia estaciona em $E=40$ (4 cláusulas de R3
+que nenhuma configuração satisfaz).}
 \label{fig:traces}
 \end{figure}
 
 \section{Discussão}
 
 \textbf{O MaxSAT funciona melhor com o solver mais confiável.} Em taxa de
-solução quem mais ganha com o reparo é a LTN (59/90 para 90/90), mas só 62/90
-de suas soluções respeitam as pistas originais: em cerca de 10 dos 72 casos
-consistentes, o reparo descarta pistas \emph{corretas}, porque não distingue
-``o tabuleiro é inconsistente'' de ``o solver falhou''. Num tabuleiro fácil de
-solução única, por exemplo, a LTN estagna e o reparo relaxa 3 pistas corretas;
-a solução final é válida para R1--R4, mas difere da solução única em 10 das 16
-células. Com a LBM isso ocorre uma vez em 72.
+solução quem mais ganha com o reparo é a LBM (47/90 para 90/90, contra 59/90
+para 90/90 da LTN), mas só 52/90 de suas soluções respeitam as pistas
+originais, contra 62/90 da LTN. Como o reparo não distingue ``o tabuleiro é
+inconsistente'' de ``o solver falhou'', cada falha num tabuleiro consistente
+vira o descarte de uma pista \emph{correta}: isso ocorre em 20 dos 72 casos
+consistentes com a LBM e em 10 com a LTN. Num tabuleiro fácil de solução única,
+por exemplo, a LTN estagna e o reparo relaxa 2 pistas corretas; a solução final
+é válida para R1--R4, mas difere da solução única em 8 das 16 células.
+
+\textbf{A temperatura é crítica na LBM.} Com o $\tau$ do template (5 a 0,05) a
+LBM resolve 47/90; numa rodada anterior, idêntica exceto por $\tau$ de 10 a
+0,5, resolvia 69/90. Com $\lambda=10$, cada cláusula violada custa 10 de
+energia; começar com $\tau$ da ordem de $\lambda$ deixa a cadeia aceitar
+movimentos que pioram a energia por mais tempo antes de congelar.
 
 \textbf{A LBM é generativa.} Sem nenhuma pista, as 288 grades válidas têm
 energia zero e são igualmente prováveis: com três sementes a LBM gerou três
-grades válidas diferentes em 469 a 1\,836 passos. As pistas não ``calculam'' a
-resposta; elas condicionam a distribuição, deixando massa apenas nos modelos
-compatíveis. A LTN, ao contrário, é uma otimização determinística para cada
-semente e produz um diagnóstico contínuo por regra, útil mesmo quando o
-resultado final está errado.
+grades válidas diferentes. As pistas não ``calculam'' a resposta; elas
+condicionam a distribuição, deixando massa apenas nos modelos compatíveis. A
+LTN, ao contrário, é uma otimização determinística para cada semente e produz
+um diagnóstico contínuo por regra, útil mesmo quando o resultado final está
+errado.
 
-\textbf{Limitações.} A LTN tem \emph{overhead} de cerca de 50\,ms por
+\textbf{Limitações.} A LTN tem \emph{overhead} de cerca de 47\,ms por
 iteração na LTNtorch e é sensível à escolha do quantificador existencial. A
-LBM exige calibrar a temperatura e adaptar a proposta de movimento ao
+LBM é muito sensível à temperatura e exige adaptar a proposta de movimento ao
 problema. O reparo é uma heurística sem garantia de ótimo. Por fim, o
 benchmark é pequeno, e um SAT solver exato resolveria cada tabuleiro
 instantaneamente: o interesse está em comparar os mecanismos de raciocínio, não
@@ -266,13 +282,14 @@ o desempenho absoluto.
 
 \section{Conclusão}
 
-Sobre a mesma KB, o raciocínio por amostragem (LBM) foi mais eficaz, rápido e
-estável que o raciocínio por gradiente (LTN) no Sudoku 4$\times$4, e os dois
-concordam sempre que a solução é única. O reparo MaxSAT completa os dois
-métodos nos tabuleiros inconsistentes, mas sua qualidade depende do solver: com
-um solver que falha em tabuleiros consistentes, ele relaxa pistas corretas.
-Uma extensão natural é distinguir inconsistência real de falha do solver antes
-de relaxar pistas, por exemplo reexecutando o solver com outra semente.
+Sobre a mesma KB e com os parâmetros do template, o raciocínio por gradiente
+(LTN) resolveu mais tabuleiros, e o raciocínio por amostragem (LBM) foi muito
+mais rápido e previsível no tempo; os dois concordam sempre que a solução é
+única. O reparo MaxSAT completa os dois métodos nos tabuleiros inconsistentes,
+mas sua qualidade depende do solver: quanto mais o solver falha em tabuleiros
+consistentes, mais pistas corretas ele relaxa. Uma extensão natural é
+distinguir inconsistência real de falha do solver antes de relaxar pistas, por
+exemplo reexecutando o solver com outra semente.
 
 \begin{thebibliography}{9}
 

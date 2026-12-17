@@ -220,7 +220,7 @@ Execute a partir da raiz do projeto, com o ambiente virtual ativo:
 python -m sudoku.generate_benchmark --out data/benchmark.csv
 
 # 2. rodar tudo: ltn, lbm, ltn+maxsat e lbm+maxsat x {degree, random, greedy}
-#    x sementes {0, 1, 2} = 720 execuções, em paralelo (~10 min em 8 núcleos)
+#    x sementes {0, 1, 2} = 720 execuções, em paralelo (~45 min em 8 núcleos)
 python -m sudoku.experiments --benchmark data/benchmark.csv --out results/results.csv
 
 # 3. tabelas do relatório (seção 2 e comparação par a par da seção 3.1)
@@ -256,33 +256,44 @@ MaxSAT com a heurística `degree`. Tabelas completas em
 
 | Método | Fácil: resolvidos | Fácil: tempo (s) | Médio: resolvidos | Médio: tempo (s) | Difícil: resolvidos | Difícil: tempo (s) |
 |---|---|---|---|---|---|---|
-| LTN | 24/30 | 5.28 | 21/30 | 6.28 | 14/30 | 9.03 |
-| LBM | 29/30 | 1.17 | 26/30 | 2.46 | 14/30 | 5.56 |
-| LTN + MaxSAT | 30/30 (25 respeitando as pistas) | 8.15 | 30/30 (23) | 11.19 | 30/30 (14) | 14.31 |
-| LBM + MaxSAT | 30/30 (30) | 1.24 | 30/30 (26) | 2.56 | 30/30 (15) | 5.89 |
+| LTN | 25/30 | 25.01 | 20/30 | 35.12 | 14/30 | 54.98 |
+| LBM | 23/30 | 4.49 | 10/30 | 7.12 | 14/30 | 6.42 |
+| LTN + MaxSAT | 30/30 (26 respeitando as pistas) | 35.56 | 30/30 (22) | 73.81 | 30/30 (14) | 74.20 |
+| LBM + MaxSAT | 30/30 (24) | 5.71 | 30/30 (13) | 13.33 | 30/30 (15) | 9.59 |
 
 Os tabuleiros inconsistentes (1 médio e 5 difíceis) não têm solução: nenhum
 solver puro os resolve, e o MaxSAT os resolve relaxando pistas.
+
+O `timeout` de 120 s do template não interrompe o solver; as execuções que
+passam dele são marcadas na coluna `timed_out` do `results.csv`. Isso aconteceu
+em 41 das 720 execuções, todas com LTN (39 delas no LTN + MaxSAT, que chega a
+chamar o LTN várias vezes com até 2000 iterações cada).
 
 **Heurísticas do MaxSAT** (90 execuções cada):
 
 | Solver | Heurística | Respeitando as pistas | Reparos (média) | Tempo médio (s) |
 |---|---|---|---|---|
-| LTN | degree | 62/90 | 0.53 | 11.21 |
-| LTN | random | 63/90 | 0.47 | 10.22 |
-| LTN | greedy | 62/90 | 0.53 | 10.98 |
-| LBM | degree | 71/90 | 0.23 | 3.23 |
-| LBM | random | 71/90 | 0.23 | 3.16 |
-| LBM | greedy | 71/90 | 0.23 | 3.20 |
+| LTN | degree | 62/90 | 0.53 | 61.19 |
+| LTN | random | 61/90 | 0.47 | 53.26 |
+| LTN | greedy | 62/90 | 0.53 | 60.49 |
+| LBM | degree | 52/90 | 0.71 | 9.55 |
+| LBM | random | 49/90 | 0.76 | 9.75 |
+| LBM | greedy | 52/90 | 0.71 | 9.82 |
 
 ### Decisões de implementação
 
+- **Parâmetros:** todas as funções mantêm os nomes, parâmetros e valores padrão
+  do template, e os experimentos usam esses valores: LTN com `lr = 0.01` e até
+  `max_iter = 2000`; LBM com τ de 5 a 0.05, até 3 cadeias de 20 000 passos e
+  λ = 10; MaxSAT com até `max_iter = 10` iterações e `k_reset = 1`.
 - **LTN:** LTNtorch; `Exists` por soma probabilística `1 − ∏(1 − x)` em vez do
   pMean padrão (com pMean o treino estagna em sat ≈ 0.47 sem escolher um número
-  por célula); inicialização aleatória N(0, 0.1) por semente; Adam com lr = 0.05;
-  para quando o tabuleiro discretizado (argmax) não viola R1–R4.
+  por célula); inicialização aleatória N(0, 0.1) por semente; Adam. Critério de
+  parada: a cada 10 iterações o tabuleiro discretizado (argmax) é checado contra
+  R1–R4, e o treino para quando não há violações ou ao chegar a `max_iter`.
+  As execuções que convergiram usaram em média 194 iterações (máximo 440).
 - **LBM:** energia `E = λ Σ φᵢ` (λ = 10) e simulated annealing com
-  Metropolis-Hastings, τ de 10 a 0.5, até 3 cadeias de 20 000 passos. As pistas
+  Metropolis-Hastings, τ de 5 a 0.05, até 3 cadeias de 20 000 passos. As pistas
   ficam presas (evidência observada) e, além do flip de um bit, há uma proposta
   de "mover célula" (trocar o one-hot inteiro); só com flips o SA resolvia
   ≤ 2/20 execuções.

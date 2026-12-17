@@ -15,7 +15,7 @@ from .kb import build_kb
 from .ltn_solver import solve as ltn_solve
 from .lbm_solver import LogicalBoltzmannMachine
 from .maxsat_repair import repair
-from .experiments import load_benchmark, LTN_MAX_ITER
+from .experiments import load_benchmark
 from .generate_benchmark import all_solutions
 
 # (índice no benchmark, solver, heurística, descrição)
@@ -61,10 +61,10 @@ def solver_trace_md(solver, trace, max_rows=8) -> str:
 
 def run_case(board, solver, heuristic, seed=0):
     if solver == "ltn":
-        fn = lambda b, seed=seed: ltn_solve(b, max_iter=LTN_MAX_ITER, seed=seed)
+        fn = lambda b, seed=seed: ltn_solve(b, seed=seed)
     else:
         fn = lambda b, seed=seed: LogicalBoltzmannMachine(build_kb(b)).solve(b, seed=seed)
-    return repair(board, fn, heuristic=heuristic, max_iter=6, seed=seed, verbose=False)
+    return repair(board, fn, heuristic=heuristic, seed=seed, verbose=False)
 
 
 def main():
